@@ -1,0 +1,38 @@
+name: Build X4 Turner APKs
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -o x4-turner-project.zip -d project
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Mobile and Wear APKs
+        working-directory: project
+        run: gradle :mobile:assembleDebug :wear:assembleDebug --no-daemon
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: x4-turner-apks
+          path: |
+            project/mobile/build/outputs/apk/debug/mobile-debug.apk
+            project/wear/build/outputs/apk/debug/wear-debug.apk
